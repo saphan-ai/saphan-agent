@@ -46,7 +46,7 @@ class SaphanCLI:
             raise CLIRefusal(
                 "saphan-verb-not-forwarded: order pending",
                 "The measured gateway does not forward order pending from a thin client.",
-                "read the queue in Studio or on the gateway host until a forwarding test lands",
+                "read the queue in Studio or on the gateway host",
             )
         report = self._json("order", "pending")
         if not isinstance(report, dict) or not isinstance(report.get("pending"), list):
@@ -61,16 +61,16 @@ class SaphanCLI:
 
     def sign(self, order_path: str) -> None:
         raise CLIRefusal(
-            "gateway-W23-pending",
+            "saphan-remote-signing-unavailable",
             "The measured gateway does not carry a remote order-signing ceremony.",
-            "have an enrolled person sign in the Studio console until gateway W23 lands",
+            "have an enrolled person sign in the Studio console",
         )
 
     def dispatch(self, order_path: str) -> None:
         raise CLIRefusal(
-            "gateway-W21-pending",
+            "saphan-remote-placement-unavailable",
             "The measured gateway does not forward dispatch place from this wrapper.",
-            "have the signed order placed on the Saphan side until gateway W21 lands",
+            "have the signed order placed on the Saphan side",
         )
 
     def replies(self, reply_to: str) -> list:

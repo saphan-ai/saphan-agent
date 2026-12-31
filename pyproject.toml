@@ -1,16 +1,19 @@
 [build-system]
-requires = ["setuptools>=69"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "saphan-agent"
-version = "0.1.1"
+version = "0.2.0"
 description = "Event, tool-gate and CLI helpers for Saphan agent-framework flows"
 requires-python = ">=3.12"
 license = "MIT"
 license-files = ["LICENSE"]
 readme = "README.md"
 dependencies = []
+
+[project.optional-dependencies]
+langgraph = ["langgraph==1.2.24"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

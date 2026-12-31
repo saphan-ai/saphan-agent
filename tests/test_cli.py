@@ -90,8 +90,8 @@ class CLITests(unittest.TestCase):
         )
         for operation, code in (
             (thin.pending, "saphan-verb-not-forwarded: order pending"),
-            (lambda: thin.sign("/workspace/example/order.md"), "gateway-W23-pending"),
-            (lambda: thin.dispatch("/workspace/example/order.md"), "gateway-W21-pending"),
+            (lambda: thin.sign("/workspace/example/order.md"), "saphan-remote-signing-unavailable"),
+            (lambda: thin.dispatch("/workspace/example/order.md"), "saphan-remote-placement-unavailable"),
         ):
             with self.subTest(code=code), self.assertRaises(CLIRefusal) as caught:
                 operation()

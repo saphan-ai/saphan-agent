@@ -16,6 +16,20 @@ class EventTests(unittest.TestCase):
         self.assertEqual(len(lines), len(EVENTS))
         self.assertEqual([json.loads(line)["event"] for line in lines], list(EVENTS))
 
+    def test_child_shares_the_stream_and_scrub_list_but_cannot_close_the_run(self):
+        output = io.StringIO()
+        parent = Emitter(["secret-value"], output=output, max_event_bytes=200)
+        child = parent.child()
+        self.assertTrue(child.is_child)
+        self.assertFalse(parent.is_child)
+        self.assertIs(child.child(), child)
+        child.emit("loop.refusal", detail="secret-value")
+        self.assertEqual(json.loads(output.getvalue())["detail"], "[redacted]")
+        with self.assertRaises(ValueError):
+            child.emit("loop.finished", outcome="done", exit=0)
+        with self.assertRaises(ValueError):
+            child.emit("loop.refusal", detail="x" * 300)
+
     def test_detail_scrubs_each_secret_value(self):
         output = io.StringIO()
         emitter = Emitter(["secret-one", "secret-two"], output=output)
@@ -81,6 +95,16 @@ class EventTests(unittest.TestCase):
         output = io.StringIO()
         Emitter([], output=output, child_mode=True).emit("loop.refusal", refusal_class="tool-before-denied")
         self.assertEqual(json.loads(output.getvalue()), {"event": "loop.refusal", "class": "tool-before-denied"})
+
+    def test_node_is_an_optional_field(self):
+        with_node = io.StringIO()
+        Emitter([], output=with_node).emit("loop.iteration", iteration=1, node="plan")
+        self.assertEqual(with_node.getvalue(), '{"event":"loop.iteration","iteration":1,"node":"plan"}\n')
+        without = io.StringIO()
+        Emitter([], output=without).emit("loop.iteration", iteration=1, node=None)
+        self.assertEqual(without.getvalue(), '{"event":"loop.iteration","iteration":1}\n')
+        with self.assertRaisesRegex(ValueError, "loop-event-field-unknown"):
+            Emitter([], output=io.StringIO()).emit("loop.iteration", iteration=1, nodes="plan")
 
     def test_short_scrub_value_is_refused_before_output(self):
         with self.assertRaisesRegex(ValueError, "loop-scrub-value-too-short"):

@@ -15,7 +15,7 @@ EVENTS = (
 )
 
 _LOCK = threading.Lock()
-_FIELDS = frozenset({"iteration", "class", "tool", "path", "detail", "outcome", "exit", "base_url", "decision"})
+_FIELDS = frozenset({"iteration", "class", "tool", "path", "detail", "outcome", "exit", "base_url", "decision", "node"})
 
 
 class Emitter:
@@ -37,6 +37,28 @@ class Emitter:
         self._output = output if output is not None else sys.stdout
         self._max_event_bytes = max_event_bytes
         self._child_mode = child_mode
+
+    @property
+    def is_child(self) -> bool:
+        """True when this emitter cannot set lifecycle events or an outcome."""
+        return self._child_mode
+
+    def child(self) -> "Emitter":
+        """Return an emitter on the same stream that cannot close the run.
+
+        It shares the output, scrub list and byte ceiling and sets ``child_mode``.
+        Its minimum scrub length is 1 because this emitter already enforced its own.
+        A child returns itself.
+        """
+        if self._child_mode:
+            return self
+        return Emitter(
+            list(self._scrub),
+            output=self._output,
+            max_event_bytes=self._max_event_bytes,
+            child_mode=True,
+            min_scrub_value_bytes=1,
+        )
 
     def _scrub_value(self, value: object) -> object:
         if isinstance(value, str):

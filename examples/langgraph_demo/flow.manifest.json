@@ -1,0 +1,79 @@
+{
+  "framework": "langgraph",
+  "framework_version": "1.2.24",
+  "inputs": {
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "gate": {
+          "enum": [
+            "allow",
+            "deny"
+          ]
+        },
+        "workdir": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "gate",
+        "workdir"
+      ],
+      "type": "object"
+    }
+  },
+  "models": [
+    {
+      "codec": "claude-messages",
+      "model": "recorded-demo-model",
+      "provider": "anthropic"
+    }
+  ],
+  "name": "saphan-langgraph-demo",
+  "outputs": {
+    "assertions": [
+      "/outcome == \"done\""
+    ],
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "exit_code": {
+          "type": "integer"
+        },
+        "outcome": {
+          "type": "string"
+        },
+        "refusal_class": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "exit_code",
+        "outcome",
+        "refusal_class"
+      ],
+      "type": "object"
+    }
+  },
+  "runtime": {
+    "entrypoint": [
+      "python3",
+      "examples/langgraph_demo/flow.py"
+    ],
+    "image": "example.invalid/saphan-langgraph-demo@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "kind": "oci-image"
+  },
+  "schema_version": 2,
+  "telemetry": "off",
+  "tools": [
+    {
+      "effect": "read",
+      "name": "read_file"
+    }
+  ]
+}

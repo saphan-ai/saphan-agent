@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import subprocess
 from dataclasses import dataclass
 
@@ -13,8 +14,11 @@ class Verdict:
     reason: str = ""
 
 
+_DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
+
+
 class HookClient:
-    def __init__(self, binary: str, role: str, mode: str, timeout_seconds: float, max_output_bytes: int = 65536, max_input_bytes: int = 65536):
+    def __init__(self, binary: str, role: str, mode: str, timeout_seconds: float, max_output_bytes: int = 65536, max_input_bytes: int = 65536, *, flow_manifest: str, flow_manifest_digest: str):
         if not os.path.isabs(binary):
             raise ValueError("tool-before-binary-relative: provide an absolute binary path")
         if not role or not mode:
@@ -25,7 +29,11 @@ class HookClient:
             raise ValueError("tool-before-output-limit-invalid: max_output_bytes must be positive")
         if max_input_bytes <= 0:
             raise ValueError("tool-before-input-limit-invalid: max_input_bytes must be positive")
-        self._argv = [binary, "hook", "tool.before", "--vendor", "framework", "--role", role, "--mode", mode, "--framework-input-max-bytes", str(max_input_bytes)]
+        if not isinstance(flow_manifest, str) or not os.path.isabs(flow_manifest):
+            raise ValueError("tool-before-manifest-relative: provide an absolute flow manifest path")
+        if not isinstance(flow_manifest_digest, str) or _DIGEST.fullmatch(flow_manifest_digest) is None:
+            raise ValueError("tool-before-manifest-digest-invalid: flow manifest digest must be sha256: followed by 64 lowercase hex characters")
+        self._argv = [binary, "hook", "tool.before", "--vendor", "framework", "--role", role, "--mode", mode, "--framework-input-max-bytes", str(max_input_bytes), "--flow-manifest", flow_manifest, "--flow-manifest-digest", flow_manifest_digest]
         self._timeout = timeout_seconds
         self._max_output_bytes = max_output_bytes
         self._max_input_bytes = max_input_bytes
